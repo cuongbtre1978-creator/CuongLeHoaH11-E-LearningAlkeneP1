@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Learning Hóa học 11 - Alkene & Alkyne</title>
+    <style>
+        :root {
+            --bg-dark: #121212;
+            --left-bg: #1a2e1a;
+            --left-border: #4caf50;
+            --mid-bg: #2b1d1d;
+            --mid-border: #ff9800;
+            --display-bg: #1e0b29;
+            --display-border: #9c27b0;
+            --display-text: #ffe0b2;
+            --right-bg: #2e2e1a;
+            --right-border: #fbc02d;
+            --btn-menu: #ffeb3b;
+            --btn-menu-text: #0d47a1;
+            --correct: #4caf50;
+            --wrong: #f44336;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            height: 100vh;
+            overflow: hidden;
+            color: #fff;
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            height: 100vh;
+            gap: 10px;
+            padding: 10px;
+        }
+
+        /* Panels Base */
+        .panel {
+            border-radius: 15px;
+            border: 2px solid;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5), inset 0 0 10px rgba(255,255,255,0.05);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Sidebar Left */
+        #left-panel { background-color: var(--left-bg); border-color: var(--left-border); padding: 15px; }
+        .menu-btn {
+            background-color: var(--btn-menu);
+            color: var(--btn-menu-text);
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            transition: transform 0.1s;
+            text-align: center;
+        }
+        .menu-btn:active { transform: scale(0.95); }
+        .submenu { margin-left: 10px; margin-bottom: 10px; }
+        .sub-item {
+            padding: 8px;
+            cursor: pointer;
+            border-bottom: 1px dashed rgba(255,255,255,0.1);
+            font-size: 0.9em;
+        }
+        .sub-item:hover { background: rgba(255,255,255,0.1); color: var(--btn-menu); }
+        .sub-item.learned::after { content: " ✓"; color: #4caf50; }
+
+        /* Main Center */
+        #mid-panel { background-color: var(--mid-bg); border-color: var(--mid-border); position: relative; }
+        .display-area {
+            flex: 1;
+            background-color: var(--display-bg);
+            border: 1px solid var(--display-border);
+            margin: 15px;
+            border-radius: 10px;
+            padding: 20px;
+            color: var(--display-text);
+            overflow-y: auto;
+            position: relative;
+        }
+        .teacher-signature {
+            position: absolute;
+            bottom: 5px;
+            right: 15px;
+            font-size: 0.75em;
+            color: rgba(255,255,255,0.4);
+            pointer-events: none;
+        }
+
+        /* Sidebar Right */
+        #right-panel { 
+            background-color: var(--right-bg); 
+            border-color: var(--right-border); 
+            padding: 15px; 
+            overflow-y: auto; 
+        }
+        #right-panel::-webkit-scrollbar { width: 6px; }
+        #right-panel::-webkit-scrollbar-thumb { background: var(--right-border); border-radius: 3px; }
+
+        h3.section-title {
+            color: var(--right-border);
+            text-transform: uppercase;
+            border-bottom: 1px dashed var(--right-border);
+            margin: 15px 0 10px 0;
+            font-size: 0.9em;
+        }
+
+        .input-group { margin-bottom: 10px; }
+        label { display: block; font-size: 0.8em; margin-bottom: 3px; }
+        input, select, textarea {
+            width: 100%;
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #444;
+            background: #111;
+            color: #fff;
+        }
+        input:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Buttons */
+        .btn {
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+            width: 100%;
+        }
+        .btn-red { background: #d32f2f; color: white; font-size: 1.1em; }
+        .btn-small { background: #555; font-size: 0.8em; margin-top: 5px; }
+        .btn:disabled { background: #333; color: #666; }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top:0; left:0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: #222;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            border: 2px solid var(--display-border);
+            border-radius: 15px;
+            padding: 20px;
+            overflow-y: auto;
+            position: relative;
+        }
+        .close-modal {
+            position: absolute;
+            top: 10px; right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* Quiz UI */
+        .quiz-header { display: flex; justify-content: space-between; font-size: 0.8em; margin-bottom: 15px; border-bottom: 1px solid #444; padding-bottom: 5px; }
+        .q-text { font-size: 1.1em; margin-bottom: 15px; line-height: 1.4; }
+        .opt-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        .opt-item {
+            background: #333;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+        .opt-item.selected { border-color: var(--mid-border); background: #444; }
+        .opt-item.correct { background: var(--correct); }
+        .opt-item.wrong { background: var(--wrong); }
+        
+        /* Result */
+        .score-box { text-align: center; margin: 20px 0; }
+        .score-val { font-size: 4em; font-weight: bold; }
+        .rank-label { font-size: 1.5em; font-weight: bold; }
+
+        /* Table Review */
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #444; padding: 8px; text-align: left; font-size: 0.9em; }
+        .row-correct { color: #81c784; }
+        .row-wrong { color: #e57373; }
+
+        /* Lesson interaction */
+        .lesson-check-row { display: flex; align-items: center; gap: 10px; margin: 5px 0; }
+        .lesson-check-row input { width: 150px; }
+
+        /* Mobile Adjustments (keeping 1:2:1 ratio) */
+        @media (max-width: 768px) {
+            .main-container {
+                gap: 5px;
+                padding: 5px;
+            }
+            .menu-btn, .sub-item, .btn, input {
+                font-size: 0.8em;
+                padding: 6px;
+            }
+            .display-area { padding: 10px; margin: 5px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <!-- LEFT: MENU -->
+        <div class="panel" id="left-panel">
+            <h2 style="font-size: 1em; text-align: center; margin-bottom: 15px;">NỘI DUNG</h2>
+            <div id="lesson-menu"></div>
+            <button id="btn-finish-content" class="btn" style="display: none; background: var(--left-border); margin-top: auto;">HOÀN THÀNH PHẦN NỘI DUNG</button>
+        </div>
+
+        <!-- MIDDLE: DISPLAY AREA -->
+        <div class="panel" id="mid-panel">
+            <div class="display-area" id="display-area">
+                <!-- Content injected here -->
+            </div>
+            <div class="teacher-signature">Thầy Lê Nguyễn Cường</div>
+        </div>
+
+        <!-- RIGHT: CONTROLS -->
+        <div class="panel" id="right-panel">
+            <h3 class="section-title">Thông tin học sinh</h3>
+            <div class="input-group">
+                <label>Mã học sinh (*)</label>
+                <input type="text" id="student-id" placeholder="VD: HS001" disabled>
+            </div>
+            <div class="input-group">
+                <label>Họ và tên (*)</label>
+                <input type="text" id="student-name" placeholder="VD: Nguyễn Văn A" disabled>
+            </div>
+            <div class="input-group">
+                <label>Lớp (*)</label>
+                <input type="text" id="student-class" placeholder="VD: 11A1" disabled>
+            </div>
+
+            <h3 class="section-title">Cấu hình bài tập</h3>
+            <div class="input-group">
+                <label>Tổng số câu (N)</label>
+                <input type="number" id="total-q" value="10" min="5" max="25" disabled>
+            </div>
+            <div id="dist-info" style="font-size: 0.8em; color: #aaa;"></div>
+
+            <h3 class="section-title">Trạng thái</h3>
+            <div id="status-sound" style="cursor:pointer; font-size: 1.2em;" onclick="toggleSound()">🔊</div>
+            
+            <button class="btn btn-red" id="btn-start" disabled onclick="startGame()">BẮT ĐẦU LÀM BÀI</button>
+            <button class="btn btn-small" onclick="showIntro()">Học lại bài</button>
+            <button class="btn btn-small" onclick="location.reload()">Reset bài tập</button>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-overlay" id="modal-lesson">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('modal-lesson')">&times;</span>
+            <h2 id="lesson-modal-title"></h2>
+            <hr style="margin: 10px 0; opacity: 0.3;">
+            <div id="lesson-modal-body"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-review">
+        <div class="modal-content" style="max-width: 95%;">
+            <span class="close-modal" onclick="closeModal('modal-review')">&times;</span>
+            <h2>CHI TIẾT BÀI LÀM</h2>
+            <div id="review-table-container"></div>
+            <button class="btn" onclick="closeModal('modal-review')">ĐÓNG</button>
+        </div>
+    </div>
+
+    <script>
+        // CONFIG & DATA
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyttR0xtmYwyizo1IUsxjDI047YAiyQl13su-fUy4HQ9LzyBOoVCe3F61yKN5e__fAOzg/exec"; // DÁN LINK WEB APP EXEC VÀO ĐÂY
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'chem-11-unsaturated';
+        
+        let audioCtx = null;
+        let isSoundOn = true;
+        let viewedItems = new Set();
+        let currentLessonId = null;
+        let gameState = {
+            status: 'intro',
+            questions: [],
+            currentIndex: 0,
+            answers: [],
+            hasSubmitted: false,
+            score: 0,
+            maDe: ''
+        };
+
+        const lessonData = [
+            {
+                title: "1. Khái niệm và Công thức chung",
+                subs: [
+                    { 
+                        t: "Hydrocarbon không no", 
+                        c: `Hydrocarbon không no: Là những hydrocarbon trong phân tử có chứa liên kết bội (liên kết đôi C=C hoặc liên kết ba C≡C) hoặc cả hai.<br><br>Ví dụ: CH<sub>2</sub>=CH-CH<sub>3</sub>; CH≡C-CH<sub>3</sub>`
+                    },
+                    { 
+                        t: "Alkene (Olefin)", 
+                        c: `Alkene (Olefin): Là hydrocarbon không no, mạch hở, phân tử có một liên kết đôi (C=C).<br><br>Công thức chung: C<sub>n</sub>H<sub>2n</sub> (n ≥ 2).<br><br>Chất đơn giản nhất: Ethene CH<sub>2</sub>=CH<sub>2</sub>.<img src="anh3dalkenealkynep1/1.png" alt="Mô hình phân tử ethylene" style="max-width:100%; height:auto;">`
+                    },
+                    { 
+                        t: "Alkyne", 
+                        c: `Alkyne: Là hydrocarbon không no, mạch hở, phân tử có một liên kết ba (C≡C).<br><br>Công thức chung: C<sub>n</sub>H<sub>2n-2</sub> (n ≥ 2).<br><br>Chất đơn giản nhất: Ethyne CH≡CH.<img src="anh3dalkenealkynep1/2.png" alt="Mô hình phân tử acetylene" style="max-width:100%; height:auto;">`
+                    }
+                ]
+            },
+            {
+                title: "2. Đồng phân",
+                subs: [
+                    {
+                        t: "Đồng phân cấu tạo",
+                        c: `Alkene và Alkyne có các loại đồng phân sau:<br>Đồng phân cấu tạo: Gồm đồng phân về vị trí liên kết bội và đồng phân về mạch carbon.<br>Alkene và alkyne có từ 4 nguyên tử C trở lên mới có đồng phân cấu tạo.<br><br><b>Đồng phân vị trí liên kết bội</b><br>Ví dụ 1: Ankene có công thức phân tử C<sub>4</sub>H<sub>8</sub> có 2 đồng phân cấu tạo dạng vị trí liên kết đôi là:<br>CH<sub>2</sub> = CH - CH<sub>2</sub> -CH<sub>3</sub> và CH<sub>3</sub> - CH = CH - CH<sub>3</sub>.<img src="anh3dalkenealkynep1/3.png" alt="but-1-ene" style="max-width:100%; height:auto;"><img src="anh3dalkenealkynep1/4.png" alt="but-2-ene" style="max-width:100%; height:auto;"><br><br>Ví dụ 2: Ankyne có công thức phân tử C<sub>4</sub>H<sub>6</sub> có 2 đồng phân cấu tạo dạng vị trí liên kết ba là:<br>CH ≡ C - CH<sub>2</sub> - CH<sub>3</sub> và CH<sub>3</sub> - C ≡ C - CH<sub>3</sub>.<img src="anh3dalkenealkynep1/5.png" alt="but-1-yne" style="max-width:100%; height:auto;"><img src="anh3dalkenealkynep1/6.png" alt="but-2-yne" style="max-width:100%; height:auto;"><br><br><b>Đồng phân mạch carbon</b><br>Ví dụ 1: Ankene có công thức phân tử C<sub>4</sub>H<sub>8</sub> có 2 đồng phân cấu tạo dạng mạch carbon là:<br>CH<sub>2</sub> = CH - CH<sub>2</sub> -CH<sub>3</sub>  và CH<sub>2</sub> = C(CH<sub>3</sub>)<sub>2</sub>.<img src="anh3dalkenealkynep1/7.png" alt="but-1-ene" style="max-width:100%; height:auto;"><img src="anh3dalkenealkynep1/8.png" alt="2-methylpropene" style="max-width:100%; height:auto;"><br><br>Ví dụ 2: Ankyne có công thức phân tử C<sub>5</sub>H<sub>8</sub> có 2 đồng phân cấu tạo dạng mạch carbon là:<br>CH ≡ C - CH<sub>2</sub> - CH<sub>2</sub> - CH<sub>3</sub> và CH ≡ C - CH(CH<sub>3</sub>)<sub>2</sub>.<img src="anh3dalkenealkynep1/9.png" alt="pent-1-yne" style="max-width:100%; height:auto;"><img src="anh3dalkenealkynep1/10.png" alt="3-methylbut-1-yne" style="max-width:100%; height:auto;">`
+                    },
+                    {
+                        t: "Đồng phân hình học",
+                        c: `Đồng phân hình học (chỉ có ở Alkene): Xuất hiện khi mỗi nguyên tử carbon ở liên kết đôi liên kết với các nhóm nguyên tử khác nhau.<br><br>+ Đồng phân cis-: Mạch chính nằm về cùng một phía của liên kết đôi.<br>- Ưu tiên hình ảnh rõ ràng, thể hiện đúng vị trí nhóm CH3 quanh liên kết đôi(*).<img src="anh3dalkenealkynep1/11.png" alt="Mô hình cis-" style="max-width:100%; height:auto;"><br><br>+ Đồng phân trans-: Mạch chính nằm về hai phía khác nhau của liên kết đôi.<br>- Ưu tiên hình ảnh rõ ràng, thể hiện đúng vị trí nhóm CH3 quanh liên kết đôi(**).<img src="anh3dalkenealkynep1/12.png" alt="Mô hình trans-" style="max-width:100%; height:auto;">`
+                    }
+                ]
+            },
+            {
+                title: "3. Danh pháp",
+                subs: [
+                    {
+                        t: "Tên thay thế",
+                        c: `Quy tắc đánh số: Đánh số mạch chính từ phía gần liên kết bội hơn.<br>Công thức gọi tên: <b>Số chỉ vị trí nhánh - Tên nhánh + Tên tiền tố (mạch chính) - Số chỉ vị trí liên kết bội - Tên hậu tố.</b><br>Hậu tố của Alkene là -ene. Hậu tố của Alkyne là -yne.<br><br>Ví dụ 1: CH<sub>2</sub> = C(CH<sub>3</sub>)-CH<sub>2</sub>-CH<sub>3</sub> gọi là 2 - methylbtut - 1 - ene<br>Ví dụ 2: CH ≡ C-CH(CH<sub>3</sub>)-CH<sub>3</sub> gọi là 3 - methylbtut - 1 -yne<br><br>Tên gọi đồng phân hình học: Thêm tiền tố cis- hoặc trans- trước tên gọi.<br>Ví dụ:<img src="anh3dalkenealkynep1/13.png" alt="Tên gọi cis- và trans-" style="max-width:100%; height:auto;">`
+                    },
+                    {
+                        t: "Tên gọi thông thường",
+                        c: `Ankene: Tên thông thường alkene = Tên tiền tố + ylen<br><br>
+                        <div class="lesson-check-row">CH<sub>2</sub>=CH<sub>2</sub> | <input type="text" onchange="checkLessonInput(this, ['ethene','ethylene'])"></div>
+                        <div class="lesson-check-row">CH<sub>2</sub>=CH-CH<sub>3</sub> | <input type="text" onchange="checkLessonInput(this, ['propene','propylene'])"></div>
+                        <div class="lesson-check-row">CH<sub>2</sub>=C(CH<sub>3</sub>)<sub>2</sub> | <input type="text" onchange="checkLessonInput(this, ['2-methylpropene','isobutylene'])"></div><br>
+                        Alkyne: Tên thông thường alkyne = Tên nhóm thế (tên nhánh) + acetylene<br><br>
+                        <div class="lesson-check-row">CH≡CH | <input type="text" onchange="checkLessonInput(this, ['ethyne','acetylene'])"></div>
+                        <div class="lesson-check-row">CH≡C-CH<sub>3</sub> | <input type="text" onchange="checkLessonInput(this, ['propyne','methylacetylene'])"></div>
+                        <div class="lesson-check-row">CH<sub>3</sub>-C≡C-CH<sub>3</sub> | <input type="text" onchange="checkLessonInput(this, ['but-2-yne','dimethylacetylene'])"></div>
+                        <div class="lesson-check-row">CH≡C-CH<sub>2</sub>-CH<sub>3</sub> | <input type="text" onchange="checkLessonInput(this, ['but-1-yne','ethylacetylene'])"></div>`
+                    }
+                ]
+            },
+            {
+                title: "4. Tính chất vật lí",
+                subs: [
+                    {
+                        t: "Đặc điểm vật lí",
+                        c: `Trạng thái: C<sub>2</sub> đến C<sub>4</sub> là thể khí (trừ but-2-yne lỏng/rắn). C<sub>5</sub> trở lên là lỏng hoặc rắn.<br>Nhiệt độ sôi/nóng chảy: Tăng dần theo khối lượng phân tử.<br>Độ tan: Hầu như không tan trong nước, tan tốt trong dung môi hữu cơ.<br>Khối lượng riêng: Nhẹ hơn nước (0,6 - 0,8 g/mL).`
+                    }
+                ]
+            }
+        ];
+
+        const qBank = [
+            { type: 1, q: "Chất nào sau đây là alkene?", opts: ["C<sub>2</sub>H<sub>2</sub>", "C<sub>2</sub>H<sub>4</sub>", "C<sub>2</sub>H<sub>6</sub>", "CH<sub>4</sub>"], a: 1 },
+            { type: 1, q: "Công thức chung của alkyne là gì?", opts: ["C<sub>n</sub>H<sub>2n+2</sub>", "C<sub>n</sub>H<sub>2n</sub>", "C<sub>n</sub>H<sub>2n-2</sub>", "C<sub>n</sub>H<sub>2n-6</sub>"], a: 2 },
+            { type: 1, q: "Tên gọi của CH≡C-CH<sub>3</sub> là?", opts: ["Ethyne", "Propene", "Propyne", "But-1-yne"], a: 2 },
+            { type: 1, q: "Chất nào có đồng phân hình học?", opts: ["Propene", "But-1-ene", "But-2-ene", "2-methylpropene"], a: 2 },
+            { type: 1, q: "Sản phẩm chính của phản ứng cộng HBr vào propene là?", opts: ["1-bromopropane", "2-bromopropane", "1,2-dibromopropane", "Cyclopropane"], a: 1 },
+            { type: 1, q: "Số liên kết pi (&pi;) trong phân tử acetylene là?", opts: ["1", "2", "3", "0"], a: 1 },
+            { type: 1, q: "Alkene đơn giản nhất là?", opts: ["Methane", "Ethylene", "Propylene", "Acetylene"], a: 1 },
+            { type: 1, q: "Ở điều kiện thường, chất nào ở thể khí?", opts: ["Pent-1-ene", "Hex-1-ene", "But-1-ene", "Benzene"], a: 2 },
+            { type: 1, q: "Phản ứng đặc trưng của hydrocarbon không no là?", opts: ["Thế", "Cộng", "Tách", "Trùng hợp"], a: 1 },
+            { type: 1, q: "Hậu tố của alkyne theo IUPAC là?", opts: ["-ane", "-ene", "-yne", "-ol"], a: 2 },
+
+            { type: 2, q: "Tất cả các alkene đều có đồng phân hình học.", a: 1 }, // Sai
+            { type: 2, q: "Alkyne có công thức chung là C<sub>n</sub>H<sub>2n-2</sub> (n &ge; 2).", a: 0 }, // Đúng
+            { type: 2, q: "Acetylene làm mất màu dung dịch bromine.", a: 0 }, // Đúng
+            { type: 2, q: "Alkene nhẹ hơn nước.", a: 0 }, // Đúng
+            { type: 2, q: "Propyne có 1 liên kết ba C&equiv;C.", a: 0 }, // Đúng
+
+            { type: 3, q: "Viết công thức phân tử của ethylene.", a: "C2H4" },
+            { type: 3, q: "Chất CH≡CH có tên thông thường là gì?", a: "acetylene" },
+            { type: 3, q: "Alkene có 3 nguyên tử C tên là gì?", a: "propene" },
+            { type: 3, q: "Alkyne có 2 nguyên tử C tên là gì?", a: "ethyne" },
+            { type: 3, q: "Số đồng phân cấu tạo alkene của C<sub>4</sub>H<sub>8</sub> là bao nhiêu?", a: "3" },
+
+            { type: 4, q: "Nêu khái niệm về alkene.", k: ["hydrocarbon", "không no", "liên kết đôi", "hở"] },
+            { type: 4, q: "Giải thích tại sao alkene không tan trong nước.", k: ["kém phân cực", "không phân cực", "dung môi"] },
+            { type: 4, q: "Phân biệt alkene và alkyne dựa vào liên kết.", k: ["liên kết đôi", "liên kết ba"] },
+            { type: 4, q: "Nêu quy tắc đánh số mạch chính của alkyne.", k: ["gần liên kết bội", "liên kết ba"] },
+            { type: 4, q: "Tại sao but-2-yne có nhiệt độ sôi cao hơn but-1-yne?", k: ["cấu trúc", "đối xứng", "vị trí"] }
+        ];
+
+        // INIT
+        window.onload = () => {
+            renderMenu();
+            showIntro();
+            document.getElementById('total-q').addEventListener('input', updateDist);
+            updateDist();
+        };
+
+        function renderMenu() {
+            const menu = document.getElementById('lesson-menu');
+            lessonData.forEach((item, idx) => {
+                const btn = document.createElement('div');
+                btn.className = 'menu-btn';
+                btn.innerText = item.title;
+                btn.onclick = () => toggleSubmenu(idx);
+                
+                const subDiv = document.createElement('div');
+                subDiv.className = 'submenu';
+                subDiv.id = `sub-${idx}`;
+                subDiv.style.display = 'none';
+
+                item.subs.forEach((sub, sIdx) => {
+                    const s = document.createElement('div');
+                    s.className = 'sub-item';
+                    s.id = `item-${idx}-${sIdx}`;
+                    s.innerHTML = sub.t;
+                    s.onclick = () => openModalContent(idx, sIdx);
+                    subDiv.appendChild(s);
+                });
+
+                menu.appendChild(btn);
+                menu.appendChild(subDiv);
+            });
+        }
+
+        function toggleSubmenu(idx) {
+            const el = document.getElementById(`sub-${idx}`);
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function openModalContent(lIdx, sIdx) {
+            const item = lessonData[lIdx].subs[sIdx];
+            document.getElementById('lesson-modal-title').innerText = item.t;
+            document.getElementById('lesson-modal-body').innerHTML = item.c;
+            document.getElementById('modal-lesson').style.display = 'flex';
+            
+            // Mark as viewed
+            const key = `${lIdx}-${sIdx}`;
+            viewedItems.add(key);
+            document.getElementById(`item-${lIdx}-${sIdx}`).classList.add('learned');
+            checkProgress();
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        function checkProgress() {
+            let total = 0;
+            lessonData.forEach(l => total += l.subs.length);
+            if (viewedItems.size >= total) {
+                const btn = document.getElementById('btn-finish-content');
+                btn.style.display = 'block';
+                btn.onclick = unlockQuiz;
+            }
+        }
+
+        function unlockQuiz() {
+            document.getElementById('student-id').disabled = false;
+            document.getElementById('student-name').disabled = false;
+            document.getElementById('student-class').disabled = false;
+            document.getElementById('total-q').disabled = false;
+            document.getElementById('btn-start').disabled = false;
+            document.getElementById('btn-finish-content').innerText = "NỘI DUNG ĐÃ HOÀN THÀNH ✓";
+            document.getElementById('btn-finish-content').disabled = true;
+        }
+
+        function checkLessonInput(el, answers) {
+            const val = el.value.trim().toLowerCase().replace(/-/g, '');
+            const isCorrect = answers.some(a => a.toLowerCase().replace(/-/g, '') === val);
+            el.style.borderColor = isCorrect ? 'var(--correct)' : 'var(--wrong)';
+            if (isCorrect) playSound(true);
+        }
+
+        function updateDist() {
+            let n = parseInt(document.getElementById('total-q').value) || 10;
+            if (n > 25) { n = 25; document.getElementById('total-q').value = 25; }
+            const d = calculateDist(n);
+            document.getElementById('dist-info').innerHTML = `
+                - MCQ: ${d.mcq} <br>
+                - Đúng/Sai: ${d.tf} <br>
+                - Ngắn: ${d.short} <br>
+                - Tự luận: ${d.essay}
+            `;
+        }
+
+        function calculateDist(n) {
+            let tf = Math.floor(n * 0.2);
+            let sh = Math.floor(n * 0.2);
+            let es = Math.floor(n * 0.2);
+            let mcq = n - (tf + sh + es);
+            return { mcq, tf, short: sh, essay: es };
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function showIntro() {
+            gameState.status = 'intro';
+            document.getElementById('display-area').innerHTML = `
+                <div style="text-align:center; padding-top: 50px;">
+                    <h1 style="color: var(--mid-border); font-size: 2.5em;">HYDROCARBON KHÔNG NO</h1>
+                    <h2 style="color: #fff; margin: 10px 0;">ALKENE - ALKYNE</h2>
+                    <p style="margin-top: 20px; color: #ccc;">Vui lòng hoàn thành xem nội dung ở menu trái.<br>Sau đó nhập thông tin ở cột phải để bắt đầu làm bài.</p>
+                </div>
+            `;
+        }
+
+        function startGame() {
+            const sid = document.getElementById('student-id').value;
+            const sname = document.getElementById('student-name').value;
+            const sclass = document.getElementById('student-class').value;
+
+            if (!sid || !sname || !sclass) {
+                alert("Vui lòng nhập đầy đủ Mã HS, Họ tên và Lớp!");
+                return;
+            }
+
+            const n = parseInt(document.getElementById('total-q').value);
+            const dist = calculateDist(n);
+            
+            // Create pool
+            let pool = [];
+            pool = pool.concat(shuffleArray(qBank.filter(q => q.type === 1)).slice(0, dist.mcq));
+            pool = pool.concat(shuffleArray(qBank.filter(q => q.type === 2)).slice(0, dist.tf));
+            pool = pool.concat(shuffleArray(qBank.filter(q => q.type === 3)).slice(0, dist.short));
+            pool = pool.concat(shuffleArray(qBank.filter(q => q.type === 4)).slice(0, dist.essay));
+            
+            gameState.questions = shuffleArray(pool).map(q => {
+                if (q.type === 1) {
+                    let opts = q.opts.map((o, i) => ({ text: o, originalIdx: i }));
+                    let correctText = q.opts[q.a];
+                    shuffleArray(opts);
+                    return { ...q, opts: opts.map(o => o.text), a: opts.findIndex(o => o.text === correctText) };
+                }
+                return q;
+            });
+
+            gameState.currentIndex = 0;
+            gameState.answers = [];
+            gameState.hasSubmitted = false;
+            gameState.maDe = Math.random().toString(36).substring(2, 8).toUpperCase();
+            
+            toggleInputs(true);
+            renderQuestion();
+        }
+
+        function toggleInputs(lock) {
+            document.getElementById('student-id').disabled = lock;
+            document.getElementById('student-name').disabled = lock;
+            document.getElementById('student-class').disabled = lock;
+            document.getElementById('total-q').disabled = lock;
+            document.getElementById('btn-start').disabled = lock;
+        }
+
+        function renderQuestion() {
+            const q = gameState.questions[gameState.currentIndex];
+            const area = document.getElementById('display-area');
+            const typeLabel = ["", "Trắc nghiệm 4 lựa chọn", "Đúng / Sai", "Trả lời ngắn", "Tự luận"][q.type];
+
+            let html = `
+                <div class="quiz-header">
+                    <span>Mã đề: ${gameState.maDe} | Dạng: ${typeLabel}</span>
+                    <span>Câu: ${gameState.currentIndex + 1}/${gameState.questions.length}</span>
+                </div>
+                <div class="q-text">${q.q}</div>
+            `;
+
+            if (q.type === 1) {
+                html += `<div class="opt-grid">`;
+                q.opts.forEach((opt, i) => {
+                    html += `<div class="opt-item" onclick="selectOpt(this, ${i})">${opt}</div>`;
+                });
+                html += `</div>`;
+            } else if (q.type === 2) {
+                html += `
+                    <div class="opt-grid">
+                        <div class="opt-item" onclick="selectOpt(this, 0)">Đúng</div>
+                        <div class="opt-item" onclick="selectOpt(this, 1)">Sai</div>
+                    </div>
+                `;
+            } else if (q.type === 3) {
+                html += `<input type="text" id="short-ans" placeholder="Nhập đáp án của bạn...">`;
+            } else if (q.type === 4) {
+                html += `<textarea id="essay-ans" rows="4" placeholder="Nhập bài làm tự luận..."></textarea>`;
+            }
+
+            html += `
+                <div id="feedback" style="margin-top: 15px; font-weight: bold;"></div>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button class="btn" id="btn-submit-q" onclick="submitAnswer()">TRẢ LỜI</button>
+                    <button class="btn" id="btn-next-q" style="display:none;" onclick="nextQuestion()">TIẾP THEO →</button>
+                </div>
+            `;
+
+            area.innerHTML = html;
+        }
+
+        let selectedIdx = null;
+        function selectOpt(el, idx) {
+            if (document.getElementById('btn-next-q').style.display === 'block') return;
+            const items = document.querySelectorAll('.opt-item');
+            items.forEach(i => i.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedIdx = idx;
+        }
+
+        function submitAnswer() {
+            const q = gameState.questions[gameState.currentIndex];
+            let isCorrect = false;
+            let studentAns = "";
+            let sysAns = "";
+
+            if (q.type === 1 || q.type === 2) {
+                if (selectedIdx === null) { alert("Vui lòng chọn đáp án!"); return; }
+                isCorrect = (selectedIdx === q.a);
+                studentAns = (q.type === 1) ? q.opts[selectedIdx] : (selectedIdx === 0 ? "Đúng" : "Sai");
+                sysAns = (q.type === 1) ? q.opts[q.a] : (q.a === 0 ? "Đúng" : "Sai");
+                
+                // Show visuals
+                const items = document.querySelectorAll('.opt-item');
+                items.forEach((item, i) => {
+                    if (i === q.a) item.classList.add('correct');
+                    if (i === selectedIdx && !isCorrect) item.classList.add('wrong');
+                });
+            } else if (q.type === 3) {
+                studentAns = document.getElementById('short-ans').value.trim();
+                if (!studentAns) { alert("Vui lòng nhập đáp án!"); return; }
+                isCorrect = (studentAns.toLowerCase().replace(/-/g,'') === q.a.toLowerCase().replace(/-/g,''));
+                sysAns = q.a;
+                document.getElementById('short-ans').style.borderColor = isCorrect ? 'var(--correct)' : 'var(--wrong)';
+            } else if (q.type === 4) {
+                studentAns = document.getElementById('essay-ans').value.trim();
+                if (!studentAns) { alert("Vui lòng nhập bài làm!"); return; }
+                isCorrect = q.k.some(key => studentAns.toLowerCase().includes(key.toLowerCase()));
+                sysAns = "Ý chính: " + q.k.join(", ");
+                document.getElementById('essay-ans').style.borderColor = isCorrect ? 'var(--correct)' : 'var(--wrong)';
+            }
+
+            gameState.answers.push({
+                q: q.q,
+                studentAns,
+                sysAns,
+                isCorrect
+            });
+
+            playSound(isCorrect);
+            document.getElementById('btn-submit-q').style.display = 'none';
+            document.getElementById('btn-next-q').style.display = 'block';
+            selectedIdx = null;
+        }
+
+        function nextQuestion() {
+            gameState.currentIndex++;
+            if (gameState.currentIndex < gameState.questions.length) {
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            const correctCount = gameState.answers.filter(a => a.isCorrect).length;
+            const total = gameState.questions.length;
+            const score = (correctCount * 10 / total).toFixed(1);
+            gameState.score = score;
+
+            let rank = "CẦN CỐ GẮNG";
+            let color = "var(--wrong)";
+            if (score >= 9) { rank = "XUẤT SẮC"; color = "var(--correct)"; }
+            else if (score >= 8) { rank = "GIỎI"; color = "cyan"; }
+            else if (score >= 5) { rank = "KHÁ"; color = "yellow"; }
+
+            document.getElementById('display-area').innerHTML = `
+                <div class="score-box">
+                    <div style="font-size: 1.2em;">KẾT QUẢ BÀI LÀM</div>
+                    <div class="score-val" style="color: ${color}">${score}</div>
+                    <div class="rank-label" style="color: ${color}">${rank}</div>
+                    <div style="margin-top: 10px;">Đúng ${correctCount}/${total} câu</div>
+                </div>
+                <button class="btn" style="background: #2196f3;" onclick="openReview()">XEM KẾT QUẢ BÀI LÀM</button>
+                <button class="btn" style="background: #ff9800;" id="btn-submit-sheet" onclick="sendToSheet()">NỘP BÀI</button>
+                <button class="btn btn-small" onclick="location.reload()">LÀM LẠI</button>
+                <div id="submit-status" style="margin-top: 10px; font-size: 0.8em; text-align: center;"></div>
+            `;
+        }
+
+        function openReview() {
+            let html = `<table><tr><th>CÂU HỎI & ĐÁP ÁN HỆ THỐNG</th><th>BÀI LÀM CỦA HỌC SINH</th></tr>`;
+            gameState.answers.forEach(a => {
+                const cls = a.isCorrect ? "row-correct" : "row-wrong";
+                html += `
+                    <tr class="${cls}">
+                        <td><b>Q:</b> ${a.q}<br><small>Hệ thống: ${a.sysAns}</small></td>
+                        <td>${a.studentAns}</td>
+                    </tr>
+                `;
+            });
+            html += `</table>`;
+            document.getElementById('review-table-container').innerHTML = html;
+            document.getElementById('modal-review').style.display = 'flex';
+        }
+
+        async function sendToSheet() {
+            if (gameState.hasSubmitted) {
+                alert("Bạn đã nộp bài rồi!");
+                return;
+            }
+
+            const btn = document.getElementById('btn-submit-sheet');
+            const status = document.getElementById('submit-status');
+            btn.disabled = true;
+            status.innerText = "Đang nộp bài...";
+
+            const data = {
+                hoTen: document.getElementById('student-name').value,
+                lop: document.getElementById('student-class').value,
+                diem: gameState.score,
+                soDung: gameState.answers.filter(a => a.isCorrect).length,
+                tongSoCau: gameState.questions.length
+            };
+
+            try {
+                await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    cache: 'no-cache',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                gameState.hasSubmitted = true;
+                status.style.color = 'var(--correct)';
+                status.innerText = "Đã nộp bài thành công!";
+            } catch (err) {
+                status.style.color = 'var(--wrong)';
+                status.innerText = "Lỗi khi nộp bài. Vui lòng thử lại.";
+                btn.disabled = false;
+            }
+        }
+
+        // SOUND SYSTEM
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        function toggleSound() {
+            isSoundOn = !isSoundOn;
+            document.getElementById('status-sound').innerText = isSoundOn ? '🔊' : '🔇';
+        }
+
+        function playSound(isGood) {
+            if (!isSoundOn) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (isGood) {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.2);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                    osc.start(); osc.stop(now + 0.2);
+                } else {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.exponentialRampToValueAtTime(110, now + 0.3);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    osc.start(); osc.stop(now + 0.3);
+                }
+            } catch (e) { console.log("Audio fail", e); }
+        }
+    </script>
+</body>
+</html>
